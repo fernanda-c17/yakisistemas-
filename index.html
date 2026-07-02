@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Anatómico Digital - Enciclopedia Completa del Cuerpo Humano</title>
+    <style>
+        /* --- VARIABLES Y CONFIGURACIÓN BASE (NUEVA PALETA ROJA) --- */
+        :root {
+            --bg-principal: #fff1f2; /* Rosa muy pálido de fondo */
+            --bg-tarjeta: #ffffff;
+            --texto-principal: #1f2937;
+            --texto-secundario: #4b5563;
+            --color-primario: #dc2626; /* Rojo Vibrante */
+            --color-primario-hover: #b91c1c;
+            --color-acento: #f59e0b; /* Ámbar para contraste */
+            --color-curiosidad: #fef2f2;
+            --texto-curiosidad: #991b1b;
+            --sombra: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --borde: #e5e7eb;
+            --transicion: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --fuente-titulo: 'Montserrat', system-ui, sans-serif;
+            --fuente-cuerpo: 'Open Sans', system-ui, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-principal: #111827;
+            --bg-tarjeta: #1f2937;
+            --texto-principal: #f3f4f6;
+            --texto-secundario: #9ca3af;
+            --color-primario: #ef4444; /* Rojo más claro en oscuro */
+            --color-primario-hover: #f87171;
+            --color-acento: #fbbf24;
+            --color-curiosidad: #374151;
+            --texto-curiosidad: #fecaca;
+            --borde: #374151;
+            --sombra: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--fuente-cuerpo);
+            background: var(--bg-principal);
+            color: var(--texto-principal);
+            line-height: 1.8;
+            transition: var(--transicion);
+        }
+
+        h1, h2, h3, h4, h5 { font-family: var(--fuente-titulo); font-weight: 700; }
+
+        /* --- MENÚ DE NAVEGACIÓN --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-bottom: 2px solid var(--color-primario);
+            z-index: 2000;
+            transition: var(--transicion);
+        }
+
+        [data-theme="dark"] .navbar { background: rgba(31, 41, 55, 0.95); }
+
+        .nav-contenedor {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 25px;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            color: var(--texto-principal);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-logo span { color: var(--color-primario); }
+
+        .nav-menu { display: flex; list-style: none; gap: 5px; }
+
+        .nav-link {
+            color: var(--texto-secundario);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: var(--transicion);
+        }
+
+        .nav-link:hover {
+            background: var(--color-curiosidad);
+            color: var(--color-primario);
+        }
+
+        .nav-link.activo {
+            background: var(--color-primario);
+            color: white;
+        }
+
+        .menu-toggle { display: none; background: none; border: none; font-size: 1.6rem; color: var(--texto-principal); cursor: pointer; }
+
+        /* --- HERO HEADER --- */
+        .header-elegante {
+            margin-top: 70px;
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--bg-principal) 50%, #fee2e2 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .header-elegante {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        }
+
+        .header-elegante h1 {
+            font-size: 3.8rem;
+            color: var(--texto-principal);
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            line-height: 1.1;
+        }
+        
+        .header-elegante h1 span { color: var(--color-primario); }
+
+        .header-elegante p {
+            font-size: 1.3rem;
+            color: var(--texto-secundario);
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* --- ESTRUCTURA PRINCIPAL --- */
+        .contenedor {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            max-width: 1400px;
+            margin: 50px auto;
+            gap: 50px;
+            padding: 0 25px;
+        }
+
+        /* --- MENÚ LATERAL (SISTEMAS AMPLIADOS) --- */
+        .menu-lateral {
+            position: sticky; top: 110px;
+            height: calc(100vh - 150px);
+            background: var(--bg-tarjeta);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--sombra);
+            overflow-y: auto;
+            border: 1px solid var(--borde);
+        }
+
+        .menu-lateral h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 15px;
+            color: var(--texto-secundario);
+            text-align: center;
+        }
+
+        .menu-lateral ul { list-style: none; }
+        .menu-lateral li { margin-bottom: 5px; }
+
+        .menu-lateral a {
+            color: var(--texto-principal);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            transition: var(--transicion);
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .menu-lateral a::before {
+            content: ''; position: absolute; left: 0; width: 0; height: 100%; background: var(--color-primario); border-radius: 12px; transition: var(--transicion); opacity: 0;
+        }
+
+        .menu-lateral a:hover {
+            background: var(--color-curiosidad);
+            color: var(--color-primario);
+            padding-left: 18px;
+        }
+        
+        .menu-lateral a:hover::before { width: 5px; opacity: 1; }
+
+        /* --- SECCIONES DE CONTENIDO --- */
+        .contenido-secciones { display: flex; flex-direction: column; gap: 60px; }
+
+        .seccion-sistema {
+            background: var(--bg-tarjeta);
+            padding: 50px;
+            border-radius: 24px;
+            border: 1px solid var(--borde);
+            box-shadow: var(--sombra);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transicion);
+        }
+        
+        .seccion-sistema::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 0; background: var(--color-primario); transition: var(--transicion); z-index: 10;
+        }
+        
+        .seccion-sistema:hover { transform: translateY(-3px); }
+        .seccion-sistema:hover::after { height: 5px; }
+
+        .decoracion-fondo {
+            position: absolute; bottom: -20px; right: -20px; font-size: 15rem; opacity: 0.02; color: var(--color-primario); transform: rotate(-15deg); pointer-events: none;
+        }
+
+        .seccion-sistema h2 {
+            color: var(--texto-principal);
+            font-size: 2.3rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative; z-index: 20;
+        }
+        
+        .seccion-sistema h2 span { color: var(--color-primario); }
+        .seccion-sistema p { position: relative; z-index: 20; color: var(--texto-secundario); margin-bottom: 15px; }
+
+        /* Bloques de Información Organizada */
+        .info-clave {
+            background: var(--color-curiosidad);
+            border-left: 5px solid var(--color-primario);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            position: relative; z-index: 20;
+        }
+
+        .info-clave h3 { color: var(--texto-curiosidad); font-size: 1.3rem; margin-bottom: 10px; }
+
+        .detalles-anatomicos { margin: 30px 0; position: relative; z-index: 20;}
+        .detalles-anatomicos h3 { font-size: 1.4rem; margin-bottom: 12px; color: var(--texto-principal); border-bottom: 2px solid var(--borde); padding-bottom: 5px; }
+
+        /* Cuadro de Curiosidades */
+        .tarjeta-curiosidad {
+            background: #fff;
+            color: var(--texto-curiosidad);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border: 1px solid #fecaca;
+            display: flex; gap: 15px; align-items: start;
+            position: relative; z-index: 20;
+        }
+        
+        [data-theme="dark"] .tarjeta-curiosidad { background: #1f2937; border-color: #374151; }
+        .tarjeta-curiosidad .icono-luz { font-size: 1.5rem; color: var(--color-acento); }
+
+        h4 { margin-top: 10px; margin-bottom: 15px; color: var(--texto-principal); font-size: 1.2rem; font-weight: 600; }
+
+        /* Contenedor Interactivo de Grillas */
+        .contenedor-interactivo {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; margin: 30px 0; position: relative; z-index: 20;
+        }
+
+        .tarjeta-interactiva {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            padding: 25px;
+            border-radius: 16px;
+            transition: var(--transicion);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+
+        .tarjeta-interactiva:hover {
+            border-color: var(--color-primario);
+            background: var(--color-curiosidad);
+        }
+
+        .icono-tarjeta { font-size: 2.5rem; margin-bottom: 10px; }
+        .metrica-numero { font-size: 2.8rem; font-weight: 800; color: var(--color-primario); line-height: 1; margin-bottom: 10px; }
+
+        .tarjeta-interactiva ul { list-style-type: none; text-align: left; width: 100%; margin-top: 15px;}
+        .tarjeta-interactiva li { margin-bottom: 10px; font-size: 0.95rem; display: flex; gap: 10px; color: var(--texto-secundario); line-height: 1.4; }
+        .tarjeta-interactiva li::before { content: "✓"; color: var(--color-primario); font-weight: bold; }
+
+        /* --- ASISTENTE IA --- */
+        .ia-contenedor {
+            background: var(--bg-tarjeta);
+            border: 2px solid var(--color-primario);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 30px;
+            position: relative; z-index: 20;
+        }
+        
+        .ia-header {
+            background: var(--color-primario);
+            color: white;
+            padding: 18px 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ia-chatbox {
+            height: 350px; overflow-y: auto;
+            padding: 25px;
+            display: flex; flex-direction: column; gap: 15px;
+            background: var(--bg-principal);
+        }
+
+        .burbuja { max-width: 80%; padding: 14px 18px; border-radius: 18px; font-size: 0.95rem; animation: abrir-anim 0.4s ease; line-height: 1.6;}
+
+        @keyframes abrir-anim { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .burbuja.ia { background: var(--bg-tarjeta); color: var(--texto-principal); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--borde);}
+        .burbuja.usuario { background: var(--color-primario); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .ia-input-area { display: flex; border-top: 1px solid var(--borde); padding: 15px; background: var(--bg-tarjeta); gap: 10px; }
+        .ia-input-area input { flex: 1; padding: 15px; border-radius: 12px; border: 1px solid var(--borde); background: var(--bg-principal); color: var(--texto-principal); outline: none; font-size: 1rem; }
+        .ia-input-area input:focus { border-color: var(--color-primario); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1); }
+
+        .btn-ia { background: var(--color-primario); color: white; border: none; padding: 0 25px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: var(--transicion); font-size: 1rem;}
+        .btn-ia:hover { background: var(--color-primario-hover); }
+
+        /* --- BOTONES FLOTANTES --- */
+        .herramientas-flotantes { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 1000; }
+        .btn-flotante {
+            width: 55px; height: 55px; border-radius: 50%;
+            background: var(--bg-tarjeta);
+            color: var(--color-primario);
+            border: 2px solid var(--color-primario);
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.3rem; transition: var(--transicion);
+        }
+        .btn-flotante:hover { transform: scale(1.1); background: var(--color-primario); color: white; }
+
+        /* --- DISEÑO RESPONSIVO --- */
+        @media (max-width: 1100px) {
+            .contenedor { grid-template-columns: 260px 1fr; gap: 30px; }
+            .header-elegante h1 { font-size: 3rem; }
+        }
+
+        @media (max-width: 850px) {
+            .menu-toggle { display: block; }
+            .nav-menu {
+                position: absolute; top: 100%; left: 0; width: 100%;
+                background: var(--bg-tarjeta); flex-direction: column;
+                padding: 20px; gap: 10px; display: none; border-bottom: 2px solid var(--color-primario);
+            }
+            .nav-menu.abierto { display: flex; }
+            .contenedor { grid-template-columns: 1fr; }
+            .menu-lateral { display: none; }
+            .seccion-sistema { padding: 35px 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="inicio">
+        <div class="nav-contenedor">
+            <a href="#inicio" class="nav-logo"><span>🔴</span> Atlas Médico Integral</a>
+            <button class="menu-toggle" id="menu-btn" aria-label="Abrir menú">☰</button>
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#introduccion" class="nav-link activo">Inicio</a></li>
+                <li><a href="#ia-seccion" class="nav-link">Consultar Bot</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="header-elegante">
+        <h1>Anatomía y <span>Fisiología</span></h1>
+        <p>Un recorrido enciclopédico exhaustivo a través de los 11 sistemas interconectados que configuran la vida humana.</p>
+    </header>
+
+    <div class="contenedor">
+        
+        <aside class="menu-lateral">
+            <h2>Todos los Sistemas</h2>
+            <ul>
+                <li><a href="#sistema-oseo">Sistema Óseo</a></li>
+                <li><a href="#sistema-muscular">Sistema Muscular</a></li>
+                <li><a href="#sistema-nervioso">Sistema Nervioso</a></li>
+                <li><a href="#sistema-circulatorio">Sistema Circulatorio</a></li>
+                <li><a href="#sistema-respiratorio">Sistema Respiratorio</a></li>
+                <li><a href="#sistema-digestivo">Sistema Digestivo</a></li>
+                <li><a href="#sistema-excretor">Sistema Excretor</a></li>
+                <li><a href="#sistema-endocrino">Sistema Endocrino</a></li>
+                <li><a href="#sistema-linfatico">Sistema Inmune / Linfático</a></li>
+                <li><a href="#sistema-reproductor">Sistema Reproductor</a></li>
+                <li><a href="#sistema-tegumentario">Sistema Tegumentario</a></li>
+            </ul>
+        </aside>
+
+        <main class="contenido-secciones" id="informacion">
+            
+            <section id="introduccion" class="seccion-sistema">
+                <div class="decoracion-fondo">🧬</div>
+                <h2>Integración Biológica</h2>
+                <p>Ningún sistema del cuerpo humano opera en la autarquía biológica. El organismo es un engranaje unificado de procesos de retroalimentación homeostática. En esta enciclopedia, se desglosa con rigor histológico y anatómico el soporte, transporte, defensa, control y perpetuación de nuestra especie.</p>
+            </section>
+
+            <!-- 1. SISTEMA ÓSEO -->
+            <section id="sistema-oseo" class="seccion-sistema">
+                <div class="decoracion-fondo">💀</div>
+                <h2>Sistema Óseo</h2>
+                <div class="info-clave">
+                    <h3>Armazón Osteoarticular Humano</h3>
+                    <p>El esqueleto definitivo está compuesto por <strong>206 huesos</strong> estructurados en una matriz de colágeno endurecida por fosfato de calcio. No es una armadura inerte: es un tejido dinámico metabólicamente activo que almacena el 99% del calcio corporal y realiza la hematopoyesis.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🧱</div>
+                        <div class="metrica-numero">80</div>
+                        <h4>Huesos Axiales</h4>
+                        <p>Eje central de protección: Cráneo (22), columna vertebral (26 vértebras), esternón y 24 costillas protectoras de vísceras.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🦾</div>
+                        <div class="metrica-numero">126</div>
+                        <h4>Huesos Apendiculares</h4>
+                        <p>Estructuras mecánicas articuladas diseñadas para la locomoción: extremidades superiores, inferiores y las cinturas pélvica y escapular.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Fisiología Ósea Avanzada</h3>
+                    <p>La remodelación ósea es un equilibrio perpetuo gobernado por dos células principales: los <strong>osteoblastos</strong> (encargados de sintetizar y mineralizar nueva matriz ósea) y los <strong>osteoclastos</strong> (células multinucleadas masivas que reabsorben el hueso dañado o envejecido).</p>
+                </div>
+                <div class="tarjeta-curiosidad">
+                    <span class="icono-luz">💡</span>
+                    <div>
+                        <h5>Dinámica del Desarrollo</h5>
+                        <p>Un recién nacido posee alrededor de 270 estructuras óseas cartilaginosas. Con los años, los centros de osificación epifisiarios se consolidan fusionando vértebras sacras, coxígeas y huesos craneales.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. SISTEMA MUSCULAR -->
+            <section id="sistema-muscular" class="seccion-sistema">
+                <div class="decoracion-fondo">💪</div>
+                <h2>Sistema Muscular</h2>
+                <div class="info-clave">
+                    <h3>Estructuras de Tracción y Miología</h3>
+                    <p>Integrado por <strong>más de 650 músculos esqueléticos</strong> individuales que constituyen cerca del 40% del peso neto de un adulto. Su función principal es transformar la energía metabólica quimioluminiscente (ATP) en tracción mecánica palpable a través de tendones.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">⚡</div>
+                        <h4>Propiedades Clínicas</h4>
+                        <ul>
+                            <li><strong>Excitabilidad:</strong> Capacidad celular de percibir potenciales neuroeléctricos.</li>
+                            <li><strong>Contractilidad:</strong> Acortamiento de sarcómeros mediado por actina y miosina.</li>
+                            <li><strong>Extensibilidad y Elasticidad:</strong> Estiramiento sin rotura microfibrilar.</li>
+                        </ul>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🔬</div>
+                        <h4>Tipos Histológicos</h4>
+                        <ul>
+                            <li><strong>Esquelético:</strong> Estriado, multinucleado y bajo control voluntario.</li>
+                            <li><strong>Liso:</strong> Visceral, mononucleado, involuntario (peristalsis).</li>
+                            <li><strong>Cardíaco:</strong> Estriado con discos intercalares autorrítmicos.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Mecanismo Dinámico</h3>
+                    <p>La contracción muscular ocurre a nivel microscópico en el <strong>sarcómero</strong>. Cuando un impulso nervioso libera iones de calcio, las cabezas de la proteína miosina se anclan a los filamentos de actina, desplazándolos entre sí mediante el gasto activo de moléculas de ATP.</p>
+                </div>
+            </section>
+
+            <!-- 3. SISTEMA NERVIOSO -->
+            <section id="sistema-nervioso" class="seccion-sistema">
+                <div class="decoracion-fondo">🧠</div>
+                <h2>Sistema Nervous</h2>
+                <div class="info-clave">
+                    <h3>Red Electromecánica de Procesamiento Central</h3>
+                    <p>Es el director ejecutivo del cuerpo humano. Gobierna las acciones voluntarias, las respuestas reflejas involuntarias y las funciones cognitivas superiores mediante señales bioeléctricas que viajan por axones neuronales a velocidades superiores a los 400 km/h.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🛡️</div>
+                        <h4>Central (SNC)</h4>
+                        <p>Compuesto por el encéfalo (cerebro, cerebelo, tronco encefálico) y la médula espinal. Almacena memorias, procesa estímulos aferentes y emite respuestas eferentes.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🕸️</div>
+                        <h4>Periférico (SNP)</h4>
+                        <p>Red de 12 pares de nervios craneales y 31 pares de nervios espinales. Se subdivide en Somático (voluntario) y Autónomo (Simpático/Parasimpático).</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>La Neurona y la Glía</h3>
+                    <p>El tejido nervioso contiene cerca de 86.000 millones de <strong>neuronas</strong> especializadas en la sinapsis química y eléctrica. Sin embargo, están respaldadas por las células gliales (astrocitos, oligodendrocitos y microglía) que duplican en cantidad a las neuronas, proveyendo aislamiento de mielina, soporte trófico y defensa inmunológica.</p>
+                </div>
+            </section>
+
+            <!-- 4. SISTEMA CIRCULATORIO -->
+            <section id="sistema-circulatorio" class="seccion-sistema">
+                <div class="decoracion-fondo">🫀</div>
+                <h2>Sistema Circulatorio</h2>
+                <div class="info-clave">
+                    <h3>Red Hidráulica de Perfusión Tisular</h3>
+                    <p>El sistema cardiovascular es el transportador universal de oxígeno, inmunoglobulinas, nutrientes, hormonas y productos catabólicos de desecho. Es propulsado por un corazón muscular de contracción sincrónica e incansable.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">❤️</div>
+                        <div class="metrica-numero">4</div>
+                        <h4>Cámaras Miocárdicas</h4>
+                        <p>Dos aurículas receptoras de flujo y dos ventrículos eyectores mecánicos. Una pared septal hermética impide la mezcla de sangre venosa y arterial.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🛣️</div>
+                        <div class="metrica-numero">100k</div>
+                        <h4>Kilómetros de Red</h4>
+                        <p>Extensión lineal total calculada si se unieran todas las arterias de alta presión, venas de capacitancia y redes capilares microscópicas.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Dinámica Hemofílica</h3>
+                    <p>La circulación se divide en dos circuitos complementarios: la <strong>Circulación Menor o Pulmonar</strong> (donde la sangre desoxigenada se envía del ventrículo derecho a los pulmones para ventilarse) y la <strong>Circulación Mayor o Sistémica</strong> (donde el ventrículo izquierdo eyecta sangre ricamente oxigenada a través de la arteria aorta hacia la totalidad de los tejidos corporales).</p>
+                </div>
+            </section>
+
+            <!-- 5. SISTEMA RESPIRATORIO -->
+            <section id="sistema-respiratorio" class="seccion-sistema">
+                <div class="decoracion-fondo">🫁</div>
+                <h2>Sistema Respiratorio</h2>
+                <div class="info-clave">
+                    <h3>Intercambio Gaseoso y Homeostasis del pH</h3>
+                    <p>Suministra oxígeno molecular esencial para la fosforilación oxidativa celular y expulsa el dióxido de carbono metabólico. Actúa directamente en la regulación ácido-base del plasma sanguíneo a través de la frecuencia ventilatoria.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">💨</div>
+                        <h4>Porción Conductora</h4>
+                        <p>Fosas nasales, faringe, laringe (órgano fonador), tráquea cartilaginosa y árbol bronquial encargados de acondicionar, humectar y filtrar el aire.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🎈</div>
+                        <div class="metrica-numero">300M</div>
+                        <h4>Alvéolos Pulmonares</h4>
+                        <p>Unidades funcionales pulmonares agrupadas en sacos alveolares. Poseen una membrana capilar extremadamente delgada para optimizar la difusión gaseosa.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>La Hematosis Pulmonar</h3>
+                    <p>El intercambio de gases o <strong>hematosis</strong> se produce de manera pasiva por simple diferencia de presiones parciales. El oxígeno inspirado cruza la barrera alvéolo-capilar para anclarse a la hemoglobina de los eritrocitos, mientras que el CO2 disuelto en el plasma se transfiere en dirección opuesta hacia el espacio alveolar para ser exhalado.</p>
+                </div>
+            </section>
+
+            <!-- 6. SISTEMA DIGESTIVO -->
+            <section id="sistema-digestivo" class="seccion-sistema">
+                <div class="decoracion-fondo">🍽️</div>
+                <h2>Sistema Digestivo</h2>
+                <div class="info-clave">
+                    <h3>Procesamiento Térmico y Absorción de Nutrientes</h3>
+                    <p>Transforma los alimentos ingeridos en monómeros elementales (aminoácidos, monosacáridos, ácidos grasos) absorbibles mediante digestión mecánica masticatoria y descomposición enzimática química a lo largo del canal alimentario.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🧪</div>
+                        <div class="metrica-numero">1.5</div>
+                        <h4>pH Estomacal Humano</h4>
+                        <p>Acidez gástrica extrema generada por las células parietales al secretar ácido clorhídrico (HCl), óptimo para activar la enzima pepsinógeno.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🧬</div>
+                        <h4>Glándulas Anexas</h4>
+                        <p>El <strong>hígado</strong> (sintetiza bilis emulsionante y procesa toxinas), la <strong>vesícula biliar</strong> y el <strong>páncreas</strong> (vierte amilasa, lipasa y tripsina al duodeno).</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Estructura del Intestino Delgado</h3>
+                    <p>La absorción masiva de macro y micronutrientes se localiza en el yeyuno e íleon del intestino delgado. Su superficie luminal está optimizada geométricamente mediante pliegues circulares, <strong>vellosidades intestinales</strong> y microvellosidades celulares, expandiendo el área de absorción real al equivalente de una superficie de más de 30 metros cuadrados.</p>
+                </div>
+            </section>
+
+            <!-- 7. SISTEMA EXCRETOR -->
+            <section id="sistema-excretor" class="seccion-sistema">
+                <div class="decoracion-fondo">💧</div>
+                <h2>Sistema Excretor</h2>
+                <div class="info-clave">
+                    <h3>Filtración Renal y Regulación Electrolítica</h3>
+                    <p>Purifica continuamente el compartimiento vascular sanguíneo. Elimina desechos nitrogenados metabólicos tóxicos (urea, creatinina, ácido úrico) y modula milimétricamente la presión arterial mediante la reabsorción de agua y sales minerales esenciales.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">☕</div>
+                        <div class="metrica-numero">180</div>
+                        <h4>Litros Filtrados al Día</h4>
+                        <p>Volumen masivo de plasma sanguíneo arterial procesado por los glomérulos renales las 24 horas, reabsorbiendo el 99% del líquido de vuelta al torrente.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🔍</div>
+                        <div class="metrica-numero">1M</div>
+                        <h4>Nefronas por Riñón</h4>
+                        <p>Unidades funcionales microscópicas corticales y medulares compuestas por el glomérulo de filtración y un complejo sistema de túbulos contorneados.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>El Aparato Yuxtaglomerular</h3>
+                    <p>Cuando los riñones perciben una bajada en la presión de perfusión sanguínea, secretan la hormona enzimática <strong>renina</strong>. Esto desencadena la cascada del sistema Renina-Angiotensina-Aldosterona, provocando una potente vasoconstricción periférica y la retención activa de sodio para restablecer la estabilidad hemodinámica.</p>
+                </div>
+            </section>
+
+            <!-- 8. SISTEMA ENDOCRINO -->
+            <section id="sistema-endocrino" class="seccion-sistema">
+                <div class="decoracion-fondo">🧪</div>
+                <h2>Sistema Endocrino</h2>
+                <div class="info-clave">
+                    <h3>Señalización Química y Regulación Homeostática Diferida</h3>
+                    <p>A diferencia del sistema nervioso, que usa impulsos eléctricos instantáneos, el sistema endocrino coordina respuestas corporales sostenidas en el tiempo mediante la síntesis y vertido de mensajeros químicos (<strong>hormonas</strong>) que viajan a través de la vía sanguínea hacia células diana específicas.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">👑</div>
+                        <h4>Glándula Hipófisis</h4>
+                        <p>Glándula maestra alojada en la silla turca del cráneo. Bajo las órdenes del hipotálamo, secreta hormonas tróficas (TSH, ACTH, GH, LH) que dirigen el resto de glándulas periféricas.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">📊</div>
+                        <h4>Órganos Efectores</h4>
+                        <p>La <strong>tiroides</strong> (T3/T4 para metabolismo basal), las <strong>glándulas suprarrenales</strong> (cortisol y adrenalina para el estrés) y los <strong>islotes de Langerhans</strong> pancreáticos (insulina/glucagón).</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Mecanismos de Retroalimentación (Feedback)</h3>
+                    <p>La secreción hormonal está regulada estrictamente por bucles de <strong>retroalimentación negativa</strong>. Cuando los niveles sanguíneos de una hormona periférica (ej. tiroxina) se elevan por encima de los valores homeostáticos, actúan directamente sobre el hipotálamo y la hipófisis inhibiendo su propia estimulación para frenar la producción.</p>
+                </div>
+            </section>
+
+            <!-- 9. SISTEMA INMUNE / LINFÁTICO -->
+            <section id="sistema-linfatico" class="seccion-sistema">
+                <div class="decoracion-fondo">🛡️</div>
+                <h2>Sistema Inmune e Linfático</h2>
+                <div class="info-clave">
+                    <h3>Defensa Biológica e Inmunovigilancia Tisular</h3>
+                    <p>El sistema inmunitario es el ejército celular encargado de proteger la integridad del organismo frente a patógenos (virus, bacterias, hongos) y células neoplásicas mutadas. Trabaja en simbiosis con el sistema linfático, una red capilar paralela que drena el exceso de líquido intersticial y filtra linfa en los ganglios.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">⚔️</div>
+                        <h4>Inmunidad Innata</h4>
+                        <p>La primera línea de defensa inespecífica: Barreras físicas (piel), células fagocíticas (macrófagos, neutrófilos) y proteínas del sistema del complemento.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🎯</div>
+                        <h4>Inmunidad Adaptativa</h4>
+                        <p>Respuesta altamente específica dotada de memoria inmunológica: <strong>Linfocitos T</strong> (inmunidad celular) y <strong>Linfocitos B</strong> (productores de anticuerpos específicos).</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Órganos Linfoides</h3>
+                    <p>Se dividen en Primarios (la <strong>médula ósea roja</strong> y el <strong>timo</strong>, donde nacen y maduran las células inmunes) y Secundarios (el <strong>bazo</strong>, los <strong>ganglios linfáticos</strong> y las amígdalas, sitios estratégicos donde los linfocitos interactúan directamente con los antígenos invasores detectados).</p>
+                </div>
+            </section>
+
+            <!-- 10. SISTEMA REPRODUCTOR -->
+            <section id="sistema-reproductor" class="seccion-sistema">
+                <div class="decoracion-fondo">🚼</div>
+                <h2>Sistema Reproductor</h2>
+                <div class="info-clave">
+                    <h3>Perpetuación de la Especie y Maduración Gamética</h3>
+                    <p>Es el único sistema que no está destinado a mantener la supervivencia individual del hospedador, sino a asegurar la continuidad de la línea genética de la especie mediante la producción de gametos haploides generados por meiosis celular.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">♀️</div>
+                        <h4>Aparato Femenino</h4>
+                        <p>Gónadas (ovarios que ciclan óvulos), trompas de Falopio (lugar habitual de la fecundación), útero miometrial para la gestación y glándulas mamarias.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">♂️</div>
+                        <h4>Aparato Masculino</h4>
+                        <p>Gónadas (testículos situados en el escroto para regular la temperatura idónea de la espermatogénesis), conductos deferentes, próstata y el pene.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Control Neuroendocrino Gonadal</h3>
+                    <p>El eje Hipotálamo-Hipófisis-Gónadas comanda la maduración sexual. Las hormonas gonadotropinas <strong>FSH</strong> (hormona folículoestimulante) y <strong>LH</strong> (hormona luteinizante) orquestan mensualmente el ciclo ovárico femenino y estimulan de manera continua las células de Leydig en el varón para secretar testosterona.</p>
+                </div>
+            </section>
+
+            <!-- 11. SISTEMA TEGUMENTARIO -->
+            <section id="sistema-tegumentario" class="seccion-sistema">
+                <div class="decoracion-fondo">✋</div>
+                <h2>Sistema Tegumentario</h2>
+                <div class="info-clave">
+                    <h3>Barrera Epitelial Primaria y Termorregulación</h3>
+                    <p>Constituye el órgano más extenso del cuerpo humano en términos de área de superficie expuesta: <strong>la piel</strong> y sus anexos queratinizados (pelo, uñas, glándulas sudoríparas y sebáceas). Funciona como aislamiento físico, químico y biológico del medio exterior agresivo.</p>
+                </div>
+                <div class="contenedor-interactivo">
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">🛡️</div>
+                        <div class="metrica-numero">3</div>
+                        <h4>Capas Tisulares</h4>
+                        <p><strong>Epidermis</strong> avascular queratinizada superficial, <strong>Dermis</strong> conectiva vascularizada con receptores nerviosos e <strong>Hipodermis</strong> grasa subcutánea profunda.</p>
+                    </div>
+                    <div class="tarjeta-interactiva">
+                        <div class="icono-tarjeta">☀️</div>
+                        <h4>Melanogénesis</h4>
+                        <p>Los <strong>melanocitos</strong> de la capa basal sintetizan el pigmento melanina para interponer un escudo biológico que absorbe la radiación ultravioleta dañina.</p>
+                    </div>
+                </div>
+                <div class="detalles-anatomicos">
+                    <h3>Funciones Fisiológicas de la Piel</h3>
+                    <p>Además de la protección mecánica contra la deshidratación celular, la piel es un sensor somatosensorial masivo dotado de mecanorrecetores especializados (corpúsculos de Pacini, Meissner, Ruffini) y es la fábrica metabólica primaria donde se sintetiza el precursor de la Vitamina D tras la exposición solar controlada.</p>
+                </div>
+            </section>
+
+            <!-- ASISTENTE IA -->
+            <section id="ia-seccion" class="seccion-sistema">
+                <div class="decoracion-fondo">🤖</div>
+                <h2>Consulta al Asistente IA Avanzado</h2>
+                <p>Escribe tu duda médica o anatómica sobre cualquiera de los 11 sistemas corporales detallados y obtén una respuesta enciclopédica instantánea.</p>
+                
+                <div class="ia-contenedor">
+                    <div class="ia-header">🤖 AnatomiBot V2 - Experto Virtual Completo <span>🔴 En línea</span></div>
+                    <div class="ia-chatbox" id="ia-chatbox">
+                        <div class="burbuja ia">¡Hola de nuevo! He sido actualizado con la información de los 11 sistemas del cuerpo humano. Puedes preguntarme sobre huesos, músculos, neuronas, glóbulos blancos, hormonas, nefronas o la piel. ¿Qué deseas investigar hoy?</div>
+                    </div>
+                    <div class="ia-input-area">
+                        <input type="text" id="ia-input" placeholder="Pregunta sobre histología, órganos, anatomía...">
+                        <button class="btn-ia" id="ia-btn">Enviar</button>
+                    </div>
+                </div>
+            </section>
+
+         </main>
+    </div>
+
+    <div class="herramientas-flotantes">
+        <button class="btn-flotante" id="btn-tema" title="Modo Oscuro/Claro">🌓</button>
+        <button class="btn-flotante" onclick="window.scrollTo(0,0)" title="Ir arriba">↑</button>
+    </div>
+
+    <script>
+        // --- INTERACTIVIDAD MENÚ RESPONSIVO ---
+        const menuBtn = document.getElementById('menu-btn');
+        const navMenu = document.getElementById('nav-menu');
+        menuBtn.addEventListener('click', () => { navMenu.classList.toggle('abierto'); });
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => { navMenu.classList.remove('abierto'); });
+        });
+
+        // --- MODO OSCURO ---
+        const btnTema = document.getElementById('btn-tema');
+        btnTema.addEventListener('click', () => {
+            if(document.body.getAttribute('data-theme') === 'dark') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        });
+
+        // --- SISTEMA LÓGICO DEL CHAT (ANATOMIBOT) ---
+        const chatbox = document.getElementById('ia-chatbox');
+        const iaInput = document.getElementById('ia-input');
+        const iaBtn = document.getElementById('ia-btn');
+
+        function agregarBurbuja(texto, tipo) {
+            const nuevaBurbuja = document.createElement('div');
+            nuevaBurbuja.classList.add('burbuja', tipo);
+            nuevaBurbuja.innerText = texto;
+            chatbox.appendChild(nuevaBurbuja);
+            chatbox.scrollTop = chatbox.scrollHeight; 
+        }
+
+        function procesarPregunta() {
+            const pregunta = iaInput.value.trim().toLowerCase();
+            if(!pregunta) return;
+
+            agregarBurbuja(iaInput.value, 'usuario');
+            iaInput.value = ""; 
+
+            setTimeout(() => {
+                let respuesta = "Disculpa, no logré ubicar ese término específico. Recuerda que poseo datos avanzados sobre los 11 sistemas: Óseo, Muscular, Nervioso, Circulatorio, Respiratorio, Digestivo, Excretor, Endocrino, Inmune/Linfático, Reproductor y Tegumentario. ¿Podrías reformular tu pregunta?";
+
+                if (pregunta.includes("hueso") || pregunta.includes("oseo") || pregunta.includes("esqueleto") || pregunta.includes("osteoblasto")) {
+                    respuesta = "💀 El esqueleto adulto posee 206 huesos divididos en esqueleto axial y apendicular. Los osteoblastos construyen hueso y los osteoclastos lo reabsorben constantemente.";
+                } else if (pregunta.includes("musculo") || pregunta.includes("muscular") || pregunta.includes("sarcómero")) {
+                    respuesta = "💪 Contamos con más de 650 músculos esqueléticos que operan bajo control voluntario mediante sarcómeros de actina y miosina alimentados por ATP.";
+                } else if (pregunta.includes("cerebro") || pregunta.includes("nervioso") || pregunta.includes("neurona") || pregunta.includes("glía")) {
+                    respuesta = "🧠 El Sistema Nervioso Central (SNC) procesa datos en el encéfalo y la médula. Contamos con 86 mil millones de neuronas que transmiten impulsos mediante sinapsis químicas.";
+                } else if (pregunta.includes("corazon") || pregunta.includes("circulatorio") || pregunta.includes("sangre") || pregunta.includes("arteria")) {
+                    respuesta = "🫀 El sistema circulatorio se compone de 4 cámaras cardíacas y una red de 100,000 km de vasos sanguíneos. Divide su flujo en circulación pulmonar (menor) y sistémica (mayor).";
+                } else if (pregunta.includes("pulmon") || pregunta.includes("respiratorio") || pregunta.includes("alvéolo") || pregunta.includes("hematosis")) {
+                    respuesta = "🫁 Contamos con unos 300 millones de alvéolos pulmonares donde ocurre la hematosis o intercambio gaseoso pasivo de oxígeno y CO2 por diferencias de presión.";
+                } else if (pregunta.includes("estomago") || pregunta.includes("digestivo") || pregunta.includes("intestino") || pregunta.includes("higado")) {
+                    respuesta = "🍽️ El tracto digestivo descompone macromoléculas. El estómago maneja un pH ácido de 1.5 gracias al HCl y el intestino delgado absorbe los nutrientes mediante vellosidades.";
+                } else if (pregunta.includes("riñon") || pregunta.includes("excretor") || pregunta.includes("nefrona") || pregunta.includes("urinario")) {
+                    respuesta = "💧 El sistema excretor filtra unos 180 litros de plasma al día a través de un millón de nefronas por riñón, excretando toxinas nitrogenadas en forma de orina.";
+                } else if (pregunta.includes("hormona") || pregunta.includes("endocrino") || pregunta.includes("tiroides") || pregunta.includes("hipofisis")) {
+                    respuesta = "🧪 El sistema endocrino regula la homeostasis a largo plazo mediante hormonas lanzadas a la sangre, controladas por bucles de retroalimentación o feedback negativo.";
+                } else if (pregunta.includes("inmune") || pregunta.includes("linfatico") || pregunta.includes("linfocito") || pregunta.includes("bazo") || pregunta.includes("defensa")) {
+                    respuesta = "🛡️ El sistema inmunitario defiende al cuerpo. Se divide en inmunidad innata (fagocitos) y adaptativa (Linfocitos T de ataque y Linfocitos B productores de anticuerpos).";
+                } else if (pregunta.includes("reproductor") || pregunta.includes("ovario") || pregunta.includes("testiculo") || pregunta.includes("gameto")) {
+                    respuesta = "🚼 Encargado de la perpetuación de la especie. Las gónadas (ovarios y testículos) generan gametos haploides por meiosis bajo el control de las hormonas FSH y LH.";
+                } else if (pregunta.includes("piel") || pregunta.includes("tegumentario") || pregunta.includes("epidermis") || pregunta.includes("dermis")) {
+                    respuesta = "✋ La piel es el órgano más extenso y se compone de 3 capas principales: Epidermis, Dermis e Hipodermis. Protege del exterior, regula la temperatura y produce Vitamina D.";
+                }
+
+                agregarBurbuja(respuesta, 'ia');
+            }, 700);
+        }
+
+        iaBtn.addEventListener('click', procesarPregunta);
+        iaInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') procesarPregunta(); });
+    </script>
+</body>
+</html>
